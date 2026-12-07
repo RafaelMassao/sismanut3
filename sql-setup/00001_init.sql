@@ -21,7 +21,7 @@ create table if not exists public.profiles (
 create table if not exists public.maquinas (
   id uuid primary key default gen_random_uuid(),
   codigo text unique not null,
-  tipo text not null check (tipo in ('TM','RC','ME','CU','TC','EE')),
+  tipo text not null check (tipo in ('TM','RC','ME','CT','TC','EE')),
   descricao text,
   checklist_key text not null,
   ativo boolean not null default true
@@ -61,7 +61,6 @@ create index if not exists idx_alerta_status on public.alertas_corretivos(status
 -- ----------------------------------------------------------------------------
 
 grant select, insert, update, delete on public.profiles to authenticated;
-grant select on public.profiles to anon;
 grant all on public.profiles to service_role;
 
 grant select on public.maquinas to authenticated, anon;
@@ -91,6 +90,12 @@ language sql stable security definer set search_path = public as $$
     where id = _user_id and funcao in ('Docente','Gestão','Admin')
   );
 $$;
+
+-- As funções auxiliares são usadas pelas policies, mas não devem ser chamadas por anon.
+revoke execute on function public.has_funcao(uuid, text) from public, anon;
+revoke execute on function public.is_docente_or_gestao(uuid) from public, anon;
+grant execute on function public.has_funcao(uuid, text) to authenticated, service_role;
+grant execute on function public.is_docente_or_gestao(uuid) to authenticated, service_role;
 
 -- ----------------------------------------------------------------------------
 -- 4) RLS
@@ -153,17 +158,17 @@ create policy "alerta_update_docente" on public.alertas_corretivos
 -- ----------------------------------------------------------------------------
 
 insert into public.maquinas (codigo, tipo, descricao, checklist_key, ativo) values
-  ('CU-01','CU','Centro de Usinagem Discovery 760','discovery_760',true),
-  ('CU-02','CU','Centro de Usinagem D800 01','d800',true),
-  ('CU-03','CU','Centro de Usinagem D800 02','d800',true),
-  ('CU-04','CU','Centro de Usinagem Veker 1066','veker_1066',true),
+  ('CT-01','CT','Centro de Usinagem Discovery 760','discovery_760',true),
+  ('CT-02','CT','Centro de Usinagem D800 01','d800',true),
+  ('CT-03','CT','Centro de Usinagem D800 02','d800',true),
+  ('CT-04','CT','Centro de Usinagem Veker 1066','veker_1066',true),
   ('TC-01','TC','Torno CNC Centur 30D','centur_30d',true),
   ('TC-02','TC','Torno CNC GL250 M','gl250_m',true),
-  ('CU-05','CU','Centro de Usinagem MILL E 500 U','mill_e_500_u',true),
+  ('CT-05','CT','Centro de Usinagem MILL E 500 U','mill_e_500_u',true),
   ('EE-01','EE','Eletroerosão FORM E 350 01','form_e_350',true),
   ('EE-02','EE','Eletroerosão FORM E 350 02','form_e_350',true),
   ('EE-03','EE','Eletroerosão EDM 500 NC','edm_500_nc',true),
-  ('CU-06','CU','Centro de Usinagem α-C400iC','alpha_c400ic',true)
+  ('CT-06','CT','Centro de Usinagem α-C400iC','alpha_c400ic',true)
 on conflict (codigo) do nothing;
 
 -- ----------------------------------------------------------------------------

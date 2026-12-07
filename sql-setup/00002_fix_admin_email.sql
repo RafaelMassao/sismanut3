@@ -1,6 +1,6 @@
 -- Corrige o email do admin de @senai.local para @senai.app
 -- Rode este SQL no SQL Editor do Supabase:
--- https://supabase.com/dashboard/project/qhrcgmipuonbsygkgncd/sql/new
+-- Use apenas o projeto Supabase exclusivo do Sismanut3.
 
 update auth.users
 set email = 'admin@senai.app'

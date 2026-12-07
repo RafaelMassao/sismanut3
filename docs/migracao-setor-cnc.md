@@ -10,18 +10,18 @@ As perguntas foram transcritas, tiveram acentuação/pontuação e numeração p
 
 O código segue o padrão existente de prefixo de família + hífen + número de dois dígitos. O nome/modelo fica na descrição da máquina:
 
-- `CU` — Centro de Usinagem CNC
+- `CT` — Centro de Usinagem CNC
 - `TC` — Torno CNC
 - `EE` — Eletroerosão
 
 | Código | Nome no cadastro | Guia da planilha | Itens |
 |---|---|---|---:|
-| CU-01 | Centro de Usinagem Discovery 760 | Discovery 760 | 19 |
-| CU-02 | Centro de Usinagem D800 01 | D800_1 | 19 |
-| CU-03 | Centro de Usinagem D800 02 | D800_2 | 19 |
-| CU-04 | Centro de Usinagem Veker 1066 | Veker 1066 | 18 |
-| CU-05 | Centro de Usinagem MILL E 500 U | MILL E 500 U | 10 |
-| CU-06 | Centro de Usinagem α-C400iC | α-C400ic | 2 |
+| CT-01 | Centro de Usinagem Discovery 760 | Discovery 760 | 19 |
+| CT-02 | Centro de Usinagem D800 01 | D800_1 | 19 |
+| CT-03 | Centro de Usinagem D800 02 | D800_2 | 19 |
+| CT-04 | Centro de Usinagem Veker 1066 | Veker 1066 | 18 |
+| CT-05 | Centro de Usinagem MILL E 500 U | MILL E 500 U | 10 |
+| CT-06 | Centro de Usinagem α-C400iC | α-C400ic | 2 |
 | TC-01 | Torno CNC Centur 30D | Centur 30D | 12 |
 | TC-02 | Torno CNC GL250 M | GL250 M | 10 |
 | EE-01 | Eletroerosão FORM E 350 01 | FORM E 350 1 | 7 |
@@ -207,4 +207,4 @@ As respostas seguem os textos do formulário-fonte: **Realizado / Não realizado
 
 ## Aplicação
 
-Para base existente, execute `sql-setup/00009_catalogo_setor_cnc.sql` somente no projeto Supabase separado do Sismanut3. Não foi executada nenhuma migração no banco durante esta alteração. Confira também que o deploy de Sismanut3 usa as credenciais desse backend separado antes de publicar o código.
+Para base existente, execute `sql-setup/00009_catalogo_setor_cnc.sql` somente no projeto Supabase separado do Sismanut3. No banco novo Sismanut3 (ref `yhawowvsvckemzfevfce`), foram aplicadas as migrations `00001`, `00003`, `00005`, `00006`, `00007` e `00008`. Foi criado somente o admin padrão novo; nenhum usuário, perfil, histórico ou chamado do Sismanut1 foi copiado. Confira também que o deploy do Sismanut3 usa as credenciais desse backend separado antes de publicar o código.

@@ -5,8 +5,7 @@
 --
 -- A matrícula 1000000 (Usuário Teste) já existe e é referenciada aqui.
 --
--- Rode INTEIRO no SQL Editor:
--- https://supabase.com/dashboard/project/qhrcgmipuonbsygkgncd/sql/new
+-- Não aplicar em produção nem importar para o banco novo sem autorização.
 --
 -- Idempotente: pode rodar mais de uma vez sem duplicar usuários nem registros.
 -- ============================================================================

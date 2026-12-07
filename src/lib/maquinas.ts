@@ -1,7 +1,7 @@
 import type { Maquina, MachineType } from "@/lib/db/types";
 
 export const TIPO_LABEL: Record<MachineType, string> = {
-  CU: "Centro de Usinagem",
+  CT: "Centro de Usinagem",
   TC: "Torno CNC",
   EE: "Eletroerosão",
   TM: "Torno Mecânico (legado)",
@@ -9,13 +9,13 @@ export const TIPO_LABEL: Record<MachineType, string> = {
   ME: "Moto Esmeril (legado)",
 };
 
-export const ORDEM_TIPOS_MAQUINA: MachineType[] = ["CU", "TC", "EE", "TM", "RC", "ME"];
+export const ORDEM_TIPOS_MAQUINA: MachineType[] = ["CT", "TC", "EE", "TM", "RC", "ME"];
 
 export function agruparMaquinas<T extends Pick<Maquina, "tipo">>(
   maquinas: T[],
 ): Record<MachineType, T[]> {
   const grupos: Record<MachineType, T[]> = {
-    CU: [],
+    CT: [],
     TC: [],
     EE: [],
     TM: [],

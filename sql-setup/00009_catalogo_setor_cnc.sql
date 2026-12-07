@@ -36,7 +36,7 @@ begin
 end $$;
 
 alter table public.maquinas
-  add constraint maquinas_tipo_check check (tipo in ('TM','RC','ME','CU','TC','EE'));
+  add constraint maquinas_tipo_check check (tipo in ('TM','RC','ME','CT','TC','EE'));
 
 alter table public.maquinas alter column checklist_key set not null;
 create index if not exists idx_maquinas_ativo_codigo on public.maquinas(ativo, codigo);
@@ -47,17 +47,17 @@ set ativo = false
 where tipo in ('TM','RC','ME');
 
 insert into public.maquinas (codigo, tipo, descricao, checklist_key, ativo) values
-  ('CU-01','CU','Centro de Usinagem Discovery 760','discovery_760',true),
-  ('CU-02','CU','Centro de Usinagem D800 01','d800',true),
-  ('CU-03','CU','Centro de Usinagem D800 02','d800',true),
-  ('CU-04','CU','Centro de Usinagem Veker 1066','veker_1066',true),
+  ('CT-01','CT','Centro de Usinagem Discovery 760','discovery_760',true),
+  ('CT-02','CT','Centro de Usinagem D800 01','d800',true),
+  ('CT-03','CT','Centro de Usinagem D800 02','d800',true),
+  ('CT-04','CT','Centro de Usinagem Veker 1066','veker_1066',true),
   ('TC-01','TC','Torno CNC Centur 30D','centur_30d',true),
   ('TC-02','TC','Torno CNC GL250 M','gl250_m',true),
-  ('CU-05','CU','Centro de Usinagem MILL E 500 U','mill_e_500_u',true),
+  ('CT-05','CT','Centro de Usinagem MILL E 500 U','mill_e_500_u',true),
   ('EE-01','EE','Eletroerosão FORM E 350 01','form_e_350',true),
   ('EE-02','EE','Eletroerosão FORM E 350 02','form_e_350',true),
   ('EE-03','EE','Eletroerosão EDM 500 NC','edm_500_nc',true),
-  ('CU-06','CU','Centro de Usinagem α-C400iC','alpha_c400ic',true)
+  ('CT-06','CT','Centro de Usinagem α-C400iC','alpha_c400ic',true)
 on conflict (codigo) do update set
   tipo = excluded.tipo,
   descricao = excluded.descricao,

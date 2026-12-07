@@ -13,21 +13,21 @@ Use o botão **GitHub → Connect** no canto superior direito do Lovable para ex
 5. **Output Directory**: `.vercel/output` (já vem do `vercel.json`).
 
 ## 3. Configure as variáveis de ambiente
-No painel da Vercel, em **Settings → Environment Variables**, adicione:
+No projeto Vercel do **Sismanut3**, em **Settings → Environment Variables**, configure os valores do novo Supabase. Não reutilize as variáveis do Sismanut1:
 
 | Nome | Valor |
 |------|-------|
-| `VITE_SUPABASE_URL` | `https://qhrcgmipuonbsygkgncd.supabase.co` |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | (copie do arquivo `.env`) |
-| `VITE_SUPABASE_PROJECT_ID` | `qhrcgmipuonbsygkgncd` |
+| `VITE_SUPABASE_URL` | `https://yhawowvsvckemzfevfce.supabase.co` |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | chave publicável do projeto Supabase Sismanut3 (também em `.env`) |
+| `VITE_SUPABASE_PROJECT_ID` | `yhawowvsvckemzfevfce` |
 | `NITRO_PRESET` | `vercel` |
 
-Aplique para **Production**, **Preview** e **Development**.
+As variáveis definidas na Vercel têm precedência sobre `.env`. Antes de habilitar um deploy do Sismanut3, confira que Preview/Production usam a URL e a chave publicável do novo projeto, nunca as do Sismanut1.
 
 ## 4. Deploy
 Clique em **Deploy**. A Vercel vai rodar `bun install` + `vite build` e publicar automaticamente como Serverless Functions (SSR do TanStack Start).
 
 ## Observações
-- O Supabase (Lovable Cloud) continua funcionando normalmente — ele é independente da hospedagem.
+- O projeto Supabase do Sismanut3 é independente da hospedagem e não deve compartilhar o backend do Sismanut1.
 - A cada push no GitHub a Vercel faz redeploy automático.
 - Domínio customizado: configure em **Settings → Domains** na Vercel.
