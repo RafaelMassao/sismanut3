@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import type { Maquina, MachineType, AlertaCorretivo } from "@/lib/db/types";
 import { sortMaquinas } from "@/lib/sortMaquinas";
+import { agruparMaquinas, formatarNomeMaquina, ORDEM_TIPOS_MAQUINA, TIPO_LABEL } from "@/lib/maquinas";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -27,12 +28,6 @@ import { toast, Toaster } from "sonner";
 export const Route = createFileRoute("/corretiva")({
   component: CorretivaPage,
 });
-
-const TIPO_LABEL: Record<MachineType, string> = {
-  TM: "Torno Mecânico",
-  RC: "Retífica Cilíndrica",
-  ME: "Moto Esmeril",
-};
 
 interface AlertaRow extends AlertaCorretivo {
   maquinas?: { codigo: string; tipo: MachineType } | null;
@@ -96,7 +91,7 @@ function CorretivaPage() {
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const { data: maq } = await supabase.from("maquinas").select("*").order("codigo");
+      const { data: maq } = await supabase.from("maquinas").select("*").eq("ativo", true).order("codigo");
       if (maq) setMaquinas(sortMaquinas(maq as Maquina[]));
     })();
     fetchAlertas();
@@ -109,9 +104,7 @@ function CorretivaPage() {
   }, [alertas]);
 
   const maquinasAgrupadas = useMemo(() => {
-    const out: Record<MachineType, Maquina[]> = { TM: [], RC: [], ME: [] };
-    for (const m of maquinas) out[m.tipo].push(m);
-    return out;
+    return agruparMaquinas(maquinas);
   }, [maquinas]);
 
   async function handleAbrir() {
@@ -202,7 +195,7 @@ function CorretivaPage() {
               <Select value={maquinaId} onValueChange={setMaquinaId}>
                 <SelectTrigger><SelectValue placeholder="Selecione a máquina" /></SelectTrigger>
                 <SelectContent>
-                  {(["TM", "RC", "ME"] as MachineType[]).map((tp) => (
+                  {ORDEM_TIPOS_MAQUINA.map((tp) => (
                     <div key={tp}>
                       <div className="px-2 py-1 text-xs font-semibold text-muted-foreground uppercase">
                         {tp} — {TIPO_LABEL[tp]}
@@ -211,7 +204,7 @@ function CorretivaPage() {
                         const bloq = maquinasComAlertaAberto.has(m.id);
                         return (
                           <SelectItem key={m.id} value={m.id} disabled={bloq}>
-                            {m.codigo}{bloq ? " (em corretiva)" : ""}
+                            {formatarNomeMaquina(m)}{bloq ? " (em corretiva)" : ""}
                           </SelectItem>
                         );
                       })}

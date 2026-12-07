@@ -9,7 +9,7 @@ export type Funcao =
   | "Admin"
   | "TV";
 
-export type MachineType = "TM" | "RC" | "ME";
+export type MachineType = "TM" | "RC" | "ME" | "CU" | "TC" | "EE";
 export type StatusResultado = "Liberada" | "Liberada com Pendência" | "Não Liberada";
 export type StatusCorretiva = "Em Aberto" | "Finalizada";
 export type Turno = "Manhã" | "Tarde" | "Noite" | "Integral";
@@ -27,6 +27,8 @@ export interface Maquina {
   codigo: string;
   tipo: MachineType;
   descricao: string | null;
+  checklist_key: string;
+  ativo: boolean;
   NI?: string | number | null;
 }
 

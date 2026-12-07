@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Sistema de Manutenção SENAI - Schema inicial
 -- Rode este arquivo INTEIRO no SQL Editor do seu projeto Supabase:
--- https://supabase.com/dashboard/project/qhrcgmipuonbsygkgncd/sql/new
+-- Use o projeto Supabase exclusivo do Sismanut3; não rode no Sismanut original.
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
@@ -21,8 +21,10 @@ create table if not exists public.profiles (
 create table if not exists public.maquinas (
   id uuid primary key default gen_random_uuid(),
   codigo text unique not null,
-  tipo text not null check (tipo in ('TM','RC','ME')),
-  descricao text
+  tipo text not null check (tipo in ('TM','RC','ME','CU','TC','EE')),
+  descricao text,
+  checklist_key text not null,
+  ativo boolean not null default true
 );
 
 create table if not exists public.manutencoes_autonomas (
@@ -150,17 +152,18 @@ create policy "alerta_update_docente" on public.alertas_corretivos
 -- 5) SEED DAS MÁQUINAS
 -- ----------------------------------------------------------------------------
 
-insert into public.maquinas (codigo, tipo, descricao) values
-  ('TM-01','TM','Torno Mecânico 01'),('TM-02','TM','Torno Mecânico 02'),
-  ('TM-03','TM','Torno Mecânico 03'),('TM-04','TM','Torno Mecânico 04'),
-  ('TM-05','TM','Torno Mecânico 05'),('TM-06','TM','Torno Mecânico 06'),
-  ('TM-07','TM','Torno Mecânico 07'),('TM-08','TM','Torno Mecânico 08'),
-  ('TM-09','TM','Torno Mecânico 09'),('TM-10','TM','Torno Mecânico 10'),
-  ('TM-11','TM','Torno Mecânico 11'),('TM-12','TM','Torno Mecânico 12'),
-  ('TM-13','TM','Torno Mecânico 13'),('TM-14','TM','Torno Mecânico 14'),
-  ('TM-15','TM','Torno Mecânico 15'),('TM-16','TM','Torno Mecânico 16'),
-  ('RC-01','RC','Retífica Cilíndrica 01'),('RC-02','RC','Retífica Cilíndrica 02'),
-  ('ME-01','ME','Máquina de Eletroerosão 01'),('ME-02','ME','Máquina de Eletroerosão 02')
+insert into public.maquinas (codigo, tipo, descricao, checklist_key, ativo) values
+  ('CU-01','CU','Centro de Usinagem Discovery 760','discovery_760',true),
+  ('CU-02','CU','Centro de Usinagem D800 01','d800',true),
+  ('CU-03','CU','Centro de Usinagem D800 02','d800',true),
+  ('CU-04','CU','Centro de Usinagem Veker 1066','veker_1066',true),
+  ('TC-01','TC','Torno CNC Centur 30D','centur_30d',true),
+  ('TC-02','TC','Torno CNC GL250 M','gl250_m',true),
+  ('CU-05','CU','Centro de Usinagem MILL E 500 U','mill_e_500_u',true),
+  ('EE-01','EE','Eletroerosão FORM E 350 01','form_e_350',true),
+  ('EE-02','EE','Eletroerosão FORM E 350 02','form_e_350',true),
+  ('EE-03','EE','Eletroerosão EDM 500 NC','edm_500_nc',true),
+  ('CU-06','CU','Centro de Usinagem α-C400iC','alpha_c400ic',true)
 on conflict (codigo) do nothing;
 
 -- ----------------------------------------------------------------------------

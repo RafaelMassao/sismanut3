@@ -4,13 +4,14 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import type { Maquina, MachineType, Turno, ManutencaoAutonoma } from "@/lib/db/types";
 import { sortMaquinas } from "@/lib/sortMaquinas";
+import { agruparMaquinas, formatarNomeMaquina, ORDEM_TIPOS_MAQUINA, TIPO_LABEL } from "@/lib/maquinas";
 import {
-  CHECKLISTS,
   calcularStatus,
   labelResposta,
   type RespostaItem,
   type RespostasPayload,
 } from "@/lib/checklists";
+import { categoriasDoChecklist, checklistDaMaquina } from "@/lib/checklists-cnc";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -36,11 +37,6 @@ export const Route = createFileRoute("/manutencao")({
 });
 
 const TURNOS: Turno[] = ["Manhã", "Tarde", "Noite", "Integral"];
-const TIPO_LABEL: Record<MachineType, string> = {
-  TM: "Torno Mecânico",
-  RC: "Retífica Cilíndrica",
-  ME: "Moto Esmeril",
-};
 
 interface ManutencaoRow extends ManutencaoAutonoma {
   maquinas?: { codigo: string; tipo: MachineType } | null;
@@ -83,7 +79,7 @@ function ManutencaoPage() {
     if (!user) return;
     (async () => {
       const [maqRes, alertRes] = await Promise.all([
-        supabase.from("maquinas").select("*").order("codigo"),
+        supabase.from("maquinas").select("*").eq("ativo", true).order("codigo"),
         supabase.from("alertas_corretivos").select("maquina_id").eq("status", "Em Aberto"),
       ]);
       if (maqRes.data) setMaquinas(sortMaquinas(maqRes.data as Maquina[]));
@@ -114,15 +110,14 @@ function ManutencaoPage() {
     () => maquinas.find((m) => m.id === maquinaId) ?? null,
     [maquinas, maquinaId]
   );
-  const tipo = maquinaSelecionada?.tipo;
-  const checklist = tipo ? CHECKLISTS[tipo] : null;
+  const checklist = maquinaSelecionada ? checklistDaMaquina(maquinaSelecionada) : null;
 
   const statusPreview = useMemo(() => {
-    if (!tipo || !checklist) return null;
+    if (!checklist) return null;
     const todasRespondidas = checklist.itens.every((it) => respostas[it.id]);
     if (!todasRespondidas) return null;
-    return calcularStatus(tipo, respostas);
-  }, [tipo, checklist, respostas]);
+    return calcularStatus(checklist, respostas);
+  }, [checklist, respostas]);
 
   // resetar checklist se a máquina mudou e não estamos editando
   useEffect(() => {
@@ -132,9 +127,7 @@ function ManutencaoPage() {
   }, [maquinaId, editandoId]);
 
   const maquinasAgrupadas = useMemo(() => {
-    const out: Record<MachineType, Maquina[]> = { TM: [], RC: [], ME: [] };
-    for (const m of maquinas) out[m.tipo].push(m);
-    return out;
+    return agruparMaquinas(maquinas);
   }, [maquinas]);
 
   function resetForm() {
@@ -162,7 +155,7 @@ function ManutencaoPage() {
     if (!user || !profile) return;
     if (!maquinaId) return toast.error("Selecione a máquina.");
     if (!turno) return toast.error("Selecione o turno.");
-    if (!checklist || !tipo) return;
+    if (!checklist) return;
     const faltando = checklist.itens.filter((it) => !respostas[it.id]);
     if (faltando.length > 0) {
       return toast.error(
@@ -171,7 +164,7 @@ function ManutencaoPage() {
     }
 
     setSalvando(true);
-    const status = calcularStatus(tipo, respostas);
+    const status = calcularStatus(checklist, respostas);
     const payload = {
       maquina_id: maquinaId,
       turno: turno as Turno,
@@ -331,7 +324,7 @@ function ManutencaoPage() {
               <Select value={maquinaId} onValueChange={setMaquinaId}>
                 <SelectTrigger><SelectValue placeholder="Selecione a máquina" /></SelectTrigger>
                 <SelectContent>
-                  {(["TM", "RC", "ME"] as MachineType[]).map((tp) => (
+                  {ORDEM_TIPOS_MAQUINA.map((tp) => (
                     <div key={tp}>
                       <div className="px-2 py-1 text-xs font-semibold text-muted-foreground uppercase">
                         {tp} — {TIPO_LABEL[tp]}
@@ -340,7 +333,7 @@ function ManutencaoPage() {
                         const bloq = bloqueadas.has(m.id);
                         return (
                           <SelectItem key={m.id} value={m.id} disabled={bloq}>
-                            {m.codigo}{bloq ? " — em corretiva" : ""}
+                            {formatarNomeMaquina(m)}{bloq ? " — em corretiva" : ""}
                           </SelectItem>
                         );
                       })}
@@ -367,13 +360,13 @@ function ManutencaoPage() {
         </section>
 
         {/* Checklist */}
-        {checklist && tipo && (
+        {checklist && maquinaSelecionada && (
           <section className="rounded-lg border border-border p-6 bg-card space-y-6">
             <h2 className="text-lg font-semibold text-primary">
-              2. Checklist {tipo} — {TIPO_LABEL[tipo]}
+              2. Checklist — {formatarNomeMaquina(maquinaSelecionada)}
             </h2>
 
-            {(["LUBRIFICAÇÃO", "SEGURANÇA"] as const).map((cat) => {
+            {categoriasDoChecklist(checklist).map((cat) => {
               const itensCat = checklist.itens.filter((i) => i.categoria === cat);
               if (itensCat.length === 0) return null;
               const obsCat = checklist.observacoes.find((o) => o.categoria === cat);
