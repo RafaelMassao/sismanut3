@@ -9,7 +9,8 @@ export const TIPO_LABEL: Record<MachineType, string> = {
   ME: "Moto Esmeril (legado)",
 };
 
-export const ORDEM_TIPOS_MAQUINA: MachineType[] = ["CT", "TC", "EE", "TM", "RC", "ME"];
+// Only show machine families in the current CNC catalog in the selection forms.
+export const ORDEM_TIPOS_MAQUINA: MachineType[] = ["CT", "TC", "EE"];
 
 export function agruparMaquinas<T extends Pick<Maquina, "tipo">>(
   maquinas: T[],
