@@ -132,15 +132,23 @@ function TvPage() {
         { data: m, error: mError },
         { data: ale, error: aleError },
       ] = await Promise.all([
-        supabase.from("maquinas").select("id, codigo, tipo").order("codigo"),
+        supabase
+          .from("maquinas")
+          .select("id, codigo, tipo, descricao, checklist_key, ativo")
+          .eq("ativo", true)
+          .order("codigo"),
         supabase
           .from("manutencoes_autonomas")
-          .select("id, maquina_id, usuario_id, turno, data_hora, status_resultado, profiles(nome_completo)")
+          .select(
+            "id, maquina_id, usuario_id, turno, data_hora, status_resultado, profiles(nome_completo)",
+          )
           .order("data_hora", { ascending: false })
           .limit(500),
         supabase
           .from("alertas_corretivos")
-          .select("id, maquina_id, status, data_abertura, profiles:usuario_abertura_id(nome_completo)")
+          .select(
+            "id, maquina_id, status, data_abertura, profiles:usuario_abertura_id(nome_completo)",
+          )
           .eq("status", "Em Aberto"),
       ]);
 

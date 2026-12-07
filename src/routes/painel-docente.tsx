@@ -78,7 +78,7 @@ export function PainelOperacionalBody({ mostrarNI = false }: { mostrarNI?: boole
     if (!user) return;
     setCarregando(true);
     const [{ data: maq }, { data: m }, { data: ale }] = await Promise.all([
-      supabase.from("maquinas").select("*").order("codigo"),
+      supabase.from("maquinas").select("*").eq("ativo", true).order("codigo"),
       supabase
         .from("manutencoes_autonomas")
         .select("*, profiles(nome_completo)")

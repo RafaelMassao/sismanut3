@@ -2,7 +2,8 @@
 // Origem: formulário oficial enviado pelo usuário.
 import type { MachineType } from "@/lib/db/types";
 
-export type ItemCategoria = "LUBRIFICAÇÃO" | "SEGURANÇA";
+type LegacyMachineType = Extract<MachineType, "TM" | "RC" | "ME">;
+export type ItemCategoria = "LUBRIFICAÇÃO" | "ROTINA" | "SEGURANÇA";
 
 export interface ChecklistItem {
   id: string;                  // chave única (também usada no respostas_json)
@@ -22,7 +23,7 @@ export interface ChecklistDef {
   observacoes: ChecklistObservacao[];
 }
 
-export const CHECKLISTS: Record<MachineType, ChecklistDef> = {
+export const CHECKLISTS: Record<LegacyMachineType, ChecklistDef> = {
   TM: {
     itens: [
       { id: "tm_lub_1", numero: 1, categoria: "LUBRIFICAÇÃO", pergunta: "Limpeza e lubrificação do barramento" },
@@ -83,26 +84,25 @@ import type { StatusResultado } from "@/lib/db/types";
 /**
  * Regra de status (definida pelo usuário):
  *  - Qualquer item de SEGURANÇA "Não conforme" => "Não Liberada"
- *  - Qualquer item de LUBRIFICAÇÃO "Não realizado" => "Liberada com Pendência"
+ *  - Qualquer item de rotina/lubrificação "Não realizado" => "Liberada com Pendência"
  *  - Tudo OK => "Liberada"
  */
-export function calcularStatus(tipo: MachineType, respostas: Record<string, RespostaItem>): StatusResultado {
-  const def = CHECKLISTS[tipo];
+export function calcularStatus(def: ChecklistDef, respostas: Record<string, RespostaItem>): StatusResultado {
   let segNok = false;
-  let lubNok = false;
+  let rotinaNok = false;
   for (const item of def.itens) {
     const r = respostas[item.id];
     if (r === "NOK") {
       if (item.categoria === "SEGURANÇA") segNok = true;
-      else if (item.categoria === "LUBRIFICAÇÃO") lubNok = true;
+      else rotinaNok = true;
     }
   }
   if (segNok) return "Não Liberada";
-  if (lubNok) return "Liberada com Pendência";
+  if (rotinaNok) return "Liberada com Pendência";
   return "Liberada";
 }
 
 export function labelResposta(categoria: ItemCategoria, valor: RespostaItem): string {
-  if (categoria === "LUBRIFICAÇÃO") return valor === "OK" ? "Realizado" : "Não realizado";
+  if (categoria !== "SEGURANÇA") return valor === "OK" ? "Realizado" : "Não realizado";
   return valor === "OK" ? "Conforme" : "Não conforme";
 }

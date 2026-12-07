@@ -1,6 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase, matriculaToEmail, MATRICULA_INTERNAL_PASSWORD } from "@/integrations/supabase/client";
+import {
+  supabase,
+  matriculaToEmail,
+  MATRICULA_INTERNAL_PASSWORD,
+} from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/login")({
@@ -100,7 +104,7 @@ function LoginPage() {
             <p className="text-center text-sm">
               <Link
                 to="/cadastro"
-                search={matricula.trim() ? { matricula: matricula.trim() } : undefined}
+                search={{ matricula: matricula.trim() || undefined }}
                 className="text-primary font-semibold hover:underline"
               >
                 Cadastre-se
