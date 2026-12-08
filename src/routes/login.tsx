@@ -18,12 +18,17 @@ function LoginPage() {
   const [pass, setPass] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const { user: current, loading } = useAuth();
+  const { user: current, profile, loading } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!loading && current) navigate({ to: "/" });
-  }, [current, loading, navigate]);
+    if (!loading && current && profile?.id === current.id) {
+      navigate({
+        to: profile.funcao === "Admin" ? "/admin" : "/",
+        replace: true,
+      });
+    }
+  }, [current, profile, loading, navigate]);
 
   const submitMatricula = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,10 +58,17 @@ function LoginPage() {
     });
     setBusy(false);
     if (error) {
-      setErr("Usuário ou senha inválidos.");
+      const code = error.code ?? `HTTP ${error.status ?? "desconhecido"}`;
+      if (error.status === 429 || code === "over_request_rate_limit") {
+        setErr("Muitas tentativas. Aguarde alguns minutos antes de tentar novamente.");
+      } else if (code === "invalid_credentials") {
+        setErr(`Usuário ou senha inválidos (Auth: ${code}).`);
+      } else {
+        setErr(`Falha no login Admin (Auth: ${code}).`);
+      }
       return;
     }
-    navigate({ to: "/" });
+    navigate({ to: "/admin", replace: true });
   };
 
   return (
